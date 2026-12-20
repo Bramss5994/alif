@@ -35,7 +35,7 @@ import java.util.zip.ZipInputStream;
  * Source : la dernière release GitHub (version.json).
  */
 public class Updater {
-    public static final String FEED = "https://github.com/Bramss5994/alif/releases/latest/download/version.json";
+    public static final String FEED = "https://raw.githubusercontent.com/Bramss5994/alif/updates/version.json";
     public static final String ACTION_INSTALL = "com.famille.alif.DO_INSTALL";
     public static final String ACTION_STATUS = "com.famille.alif.INSTALL_STATUS";
 

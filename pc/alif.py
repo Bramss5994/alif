@@ -20,7 +20,7 @@ import io
 import webview
 
 PC_VERSION = 2   # version du programme PC (augmentée à chaque changement de alif.py)
-FEED = "https://github.com/Bramss5994/alif/releases/latest/download/version.json"
+FEED = "https://raw.githubusercontent.com/Bramss5994/alif/updates/version.json"
 VOICE = "ar-SA-HamedNeural"   # autre voix possible : "ar-SA-ZariyahNeural" (femme)
 APP_TITLE = "Alif — Lire et écrire l'arabe · créée par Ibrahim.o"
 

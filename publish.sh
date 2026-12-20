@@ -19,7 +19,7 @@ cp /home/claude/out/Alif-Windows.zip $R/Alif-Windows.zip
 python3 - "$VN" "$VC" "$WV" "$PV" "$NOTES" "$REPO" <<'PY'
 import hashlib, json, sys
 vn, vc, wv, pv, notes, repo = sys.argv[1:7]
-base = f"https://github.com/{repo}/releases/download/v{vn}/"
+base = f"https://raw.githubusercontent.com/{repo}/updates/"
 sha = lambda f: hashlib.sha256(open("release/" + f, "rb").read()).hexdigest()
 doc = {"name": vn, "notes": notes,
        "web": {"version": int(wv), "minCode": 5, "minPc": 2, "url": base + "web.zip", "sha256": sha("web.zip")},
@@ -29,5 +29,10 @@ json.dump(doc, open("release/version.json", "w"), ensure_ascii=False, indent=1)
 print(json.dumps(doc, ensure_ascii=False, indent=1))
 PY
 if [ -z "$DRY" ]; then
-  gh release create "v$VN" release/* --repo "$REPO" --title "Alif $VN" --notes "$NOTES" --latest
+  # Les fichiers de mise à jour vivent sur la branche « updates » (un seul commit, remplacé à chaque version)
+  T=$(mktemp -d); cp release/* "$T"/
+  (cd "$T" && git init -q -b updates && git add -A && git -c user.name="Ibrahim.o" -c user.email="Bramss5994@users.noreply.github.com" commit -qm "Alif $VN" \
+     && git push -q --force "https://github.com/$REPO" updates)
+  rm -rf "$T"
+  echo "Publié : https://raw.githubusercontent.com/$REPO/updates/version.json"
 fi
