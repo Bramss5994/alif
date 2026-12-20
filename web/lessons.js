@@ -20,14 +20,18 @@ const r = (title, text, ar, fr) => ({ title, text, ar, fr });
    p('📖>🗄️', 'أَيْنَ الْكِتَابُ؟', 'الْكِتَابُ عَلَى الْمَكْتَبِ.', 'mauvaise', …)
    Syntaxe des images, séparées par des espaces :
    '📖'  une image · '👦|حَامِدٌ' image + étiquette (_ = espace) · '~🌳' au loin
-   '📖>🗄️' le livre SUR le bureau · '🐶<🚗' le chien SOUS la voiture · '✏️@🎒' le stylo DANS le sac · '➡️' une flèche */
+   '📖>🗄️' le livre SUR le bureau · '🐶<🚗' le chien SOUS la voiture ·
+   '🚗^🏠' la voiture DEVANT la maison · '🌳%🏠' l’arbre DERRIÈRE la maison · '🍎*5' cinq pommes · '✏️@🎒' le stylo DANS le sac · '➡️' une flèche */
 const p = (pics, question, ok, ...bad) => ({ pics, question, ok, bad });
 function parsePics(str) {
   const items = str.trim().split(/\s+/).map(tok => {
     const far = tok[0] === '~'; if (far) tok = tok.slice(1);
     const [img, lbl] = tok.split('|');
-    if (/^[➡⬅⬆⬇]/.test(img)) return { em: img, arrow: true };
-    let m = img.split('>'); if (m.length === 2) return { on: m[0], base: m[1], lbl, far };
+    if (/^[➡⬅⬆⬇↔]/.test(img)) return { em: img, arrow: true };
+    let m = img.split('*'); if (m.length === 2 && +m[1] > 0) return { em: m[0], count: +m[1], lbl, far };
+    m = img.split('^'); if (m.length === 2) return { front: m[0], base: m[1], lbl, far };
+    m = img.split('%'); if (m.length === 2) return { behind: m[0], base: m[1], lbl, far };
+    m = img.split('>'); if (m.length === 2) return { on: m[0], base: m[1], lbl, far };
     m = img.split('<'); if (m.length === 2) return { under: m[0], base: m[1], lbl, far };
     m = img.split('@'); if (m.length === 2) return { inn: m[0], base: m[1], lbl, far };
     return { em: img, lbl, far };
@@ -110,7 +114,7 @@ function lessonUnit(o) {
       const ex = [];
       if (vocab.length >= 4) ex.push(...vocabEx(vocab, Math.min(o.nv || 5, vocab.length)));
       if (o.pic !== false) ex.push(...picQuiz(vocab.concat(o.picPool || []), (o.pic && o.pic.n) || 3, o.pic || { kinds: ['tap'] }));
-      for (const x of sample(o.pics || [], (o.pic && o.pic.scenes) || 4)) ex.push(picScene(x));
+      for (const x of sample(this.pics || o.pics || [], (o.pic && o.pic.scenes) || 4)) ex.push(picScene(x));
       for (const x of sample(this.fills, 5)) ex.push(fillEx(x));
       for (const x of this.qs) ex.push(choice({ q: x.question, big: x.big, correct: x.ok, wrongs: x.bad, n: x.bad.length }));
       if (sents.length >= 3) ex.push(...sentenceEx(sents, Math.min(3, sents.length), Math.min(2, sents.length)));

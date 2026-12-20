@@ -331,3 +331,10 @@ body[data-level=enfant] .q{font-size:1.6em}
 @keyframes pinup{from{opacity:0;transform:translateY(-14px) rotate(-6deg)}}
 @media (prefers-reduced-motion:reduce){.pic{animation:none}}
 .pstack .sm.under{margin:-.25em 0 0}
+
+.player{display:grid;place-items:center}
+.player>*{grid-area:1/1}
+.player .front{align-self:end;justify-self:start;margin:0 0 -.15em -.35em;position:relative;z-index:2;filter:drop-shadow(0 0 3px #FBF7EC)}
+.player .behind{align-self:start;justify-self:end;margin:-.25em -.45em 0 0;opacity:.95}
+.pcount{display:grid;grid-template-columns:repeat(5,auto);gap:.05em .2em;font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.15;justify-content:center;max-width:9em}
+.pcount.many{font-size:clamp(1.6rem,3.6vw,2.5rem)}

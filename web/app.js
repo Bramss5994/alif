@@ -494,6 +494,9 @@ function picEl(x) {
   if (x.arrow) return el('div', { class: 'parrow' }, x.em);
   let inner;
   if (x.on) inner = el('div', { class: 'pstack' }, el('span', { class: 'pe sm' }, x.on), el('span', { class: 'pe' }, x.base));
+  else if (x.count) inner = el('div', { class: 'pcount' + (x.count > 6 ? ' many' : '') }, Array.from({ length: x.count }, () => el('span', {}, x.em)));
+  else if (x.front) inner = el('div', { class: 'player' }, el('span', { class: 'pe' }, x.base), el('span', { class: 'pe sm front' }, x.front));
+  else if (x.behind) inner = el('div', { class: 'player' }, el('span', { class: 'pe sm behind' }, x.behind), el('span', { class: 'pe' }, x.base));
   else if (x.under) inner = el('div', { class: 'pstack' }, el('span', { class: 'pe' }, x.base), el('span', { class: 'pe sm under' }, x.under));
   else if (x.inn) inner = el('div', { class: 'pin' }, el('span', { class: 'pe' }, x.base), el('span', { class: 'pe sm' }, x.inn));
   else inner = el('span', { class: 'pe' }, x.em);
@@ -712,7 +715,7 @@ function screenSettings() {
       el('div', { class: 'row wrap' }, el('button', { class: 'btn', onclick: () => go(screenEditProfile, profile) }, '✏️ Modifier nom, image ou niveau'), reset, del));
   }
   items.push(el('h2', {}, 'ℹ️ À propos'),
-    el('p', { class: 'hint', html: 'Alif — version 2.2.1 La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
+    el('p', { class: 'hint', html: 'Alif — version 2.3 La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
   items.push(el('p', { class: 'credit-in' }, el('span', { class: 'hand' }, 'Créée par Ibrahim.o')));
   app.append(topbar('Réglages'), el('div', { class: 'panel' }, items));
 }
