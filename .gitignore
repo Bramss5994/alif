@@ -1,0 +1,12 @@
+# clé de signature : ne JAMAIS la publier
+*.keystore
+*.jks
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+pc/web/
+pc/.venv/
+pc/__pycache__/
+release/

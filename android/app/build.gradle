@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.famille.alif'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.famille.alif'
+        minSdk 21
+        targetSdk 35
+        versionCode 5
+        versionName '2.2'
+    }
+    signingConfigs {
+        release {
+            storeFile file('../alif.keystore')
+            storePassword 'alifalif'
+            keyAlias 'alif'
+            keyPassword 'alifalif'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

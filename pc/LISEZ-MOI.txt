@@ -1,0 +1,23 @@
+ALIF — Lire et écrire l'arabe (version Windows)
+================================================
+
+1. Installe Python 3.12 : https://www.python.org/downloads/
+   -> pendant l'installation, coche bien « Add python.exe to PATH ».
+
+2. Double-clique sur « Lancer_Alif.bat ».
+   La première fois, il installe ce qu'il faut (1 à 2 minutes, Internet nécessaire).
+   Ensuite l'appli s'ouvre directement.
+
+3. (Facultatif) Pour avoir un vrai « Alif.exe » avec son icône :
+   double-clique sur « Creer_Alif_exe.bat ». Le programme sera dans dist\Alif\Alif.exe
+
+La voix :
+- L'appli utilise la voix arabe de Microsoft (Hamed). Il faut Internet la première fois
+  qu'un mot est prononcé ; ensuite le son est gardé sur le PC et marche hors ligne.
+- Sans Internet, elle utilise la voix arabe de Windows si elle est installée
+  (Paramètres > Heure et langue > Voix > Ajouter des voix > Arabe).
+
+La progression est enregistrée dans %APPDATA%\Alif\progress.json
+Clavier : flèches pour se déplacer, Entrée pour choisir, Échap pour revenir, F11 pour le plein écran.
+
+Alif — créée par Ibrahim.o
