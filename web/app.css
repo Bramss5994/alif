@@ -308,3 +308,26 @@ body[data-level=enfant] .q{font-size:1.6em}
 .upd p{margin:.3em 0 .6em;color:var(--mute)}
 @keyframes upd-in{from{transform:translate(-50%,140%) rotate(3deg)}to{transform:translate(-50%,0)}}
 .upd .btn.ghost{color:var(--ink)}
+
+/* ---------- vignettes illustrées ---------- */
+.scene{display:flex;justify-content:center;align-items:flex-end;gap:1.4em;flex-wrap:wrap;margin:.6em 0 .8em}
+.pic{margin:0;background:#FBF7EC;border:2px solid var(--ink);border-radius:6px;padding:.4em .7em .3em;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.6deg);position:relative;display:flex;flex-direction:column;align-items:center;min-width:6.5em;animation:pinup .45s cubic-bezier(.3,1.5,.5,1) both}
+.pic:nth-child(even){transform:rotate(1.9deg);animation-delay:.08s}
+.pic::before{content:'';position:absolute;top:-.6em;left:50%;width:3.4em;height:1.15em;margin-left:-1.7em;background:rgba(232,169,58,.55);border-left:1px dashed rgba(43,29,20,.25);border-right:1px dashed rgba(43,29,20,.25);transform:rotate(-4deg)}
+.pe{font-size:clamp(3.4rem,8vw,5.6rem);line-height:1.15}
+.pe.sm{font-size:clamp(1.9rem,4.4vw,3rem)}
+.pstack{display:flex;flex-direction:column;align-items:center}
+.pstack .sm{margin-bottom:-.3em;position:relative;z-index:1}
+.pin{display:grid;place-items:center}
+.pin>*{grid-area:1/1}
+.pin .sm{filter:drop-shadow(0 0 4px #FBF7EC) drop-shadow(0 0 2px #FBF7EC)}
+.pic.far{min-width:0;padding:.25em .5em .2em;opacity:.9;margin-bottom:2.4em;transform:rotate(2deg)}
+.pic.far .pe{font-size:clamp(1.8rem,4vw,2.6rem)}
+.pic figcaption{font-size:1.15em;color:var(--fes);line-height:1}
+.plbl{font-size:1.45em;line-height:1.5;color:var(--fes)}
+.parrow{font-size:2.6rem;align-self:center;color:var(--ink)}
+.opts.picopts .emo{font-size:3.6em;line-height:1.2}
+.opts.picopts .opt{min-height:6em}
+@keyframes pinup{from{opacity:0;transform:translateY(-14px) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.pic{animation:none}}
+.pstack .sm.under{margin:-.25em 0 0}

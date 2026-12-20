@@ -12,9 +12,10 @@ function uniqBy(a, key) { const s = new Set(); return a.filter(x => { const k = 
 
 /* Exercice à choix. correct / wrongs : {ar, t, tr, em} */
 function choice(o) {
-  const wrongs = uniqBy(o.wrongs.filter(w => (w.ar || w.t) !== (o.correct.ar || o.correct.t)), w => w.ar || w.t).slice(0, o.n || 3);
+  const key = w => w.ar || w.t || w.em;
+  const wrongs = uniqBy(o.wrongs.filter(w => key(w) !== key(o.correct)), key).slice(0, o.n || 3);
   const opts = shuffle([o.correct, ...wrongs]);
-  return { type: 'choice', q: o.q, big: o.big, bigTr: o.bigTr, emoji: o.emoji, say: o.say, autoSay: !!o.autoSay,
+  return { type: 'choice', q: o.q, big: o.big, bigTr: o.bigTr, emoji: o.emoji, pics: o.pics, say: o.say, autoSay: !!o.autoSay,
     opts, ok: opts.indexOf(o.correct), note: o.note, sayAfter: o.sayAfter || o.correct.ar };
 }
 function order(s, q) { return { type: 'order', q: q || 'Remets les mots dans l’ordre (on lit de droite à gauche).', words: s.ar.split(' '), fr: s.fr, say: s.ar, tr: s.tr }; }
@@ -406,27 +407,34 @@ const V1 = fill([
   { ar: 'بَيْتٌ', tr: 'baytoun', fr: 'une maison', em: '🏠' }, { ar: 'كِتَابٌ', tr: 'kitâboun', fr: 'un livre', em: '📖' }, { ar: 'قَلَمٌ', tr: 'qalamoun', fr: 'un stylo', em: '✏️' },
   { ar: 'بَابٌ', tr: 'bâboun', fr: 'une porte', em: '🚪' }, { ar: 'مَسْجِدٌ', tr: 'masjidoun', fr: 'une mosquée', em: '🕌' }, { ar: 'كُرْسِيٌّ', tr: 'koursiyyoun', fr: 'une chaise', em: '🪑' },
   { ar: 'مِفْتَاحٌ', tr: 'miftâḥoun', fr: 'une clé', em: '🔑' }, { ar: 'سَرِيرٌ', tr: 'sarîroun', fr: 'un lit', em: '🛏️' }, { ar: 'وَلَدٌ', tr: 'waladoun', fr: 'un garçon', em: '👦' },
-  { ar: 'قَمِيصٌ', tr: 'qamîṣoun', fr: 'une chemise', em: '👕' }, { ar: 'مَكْتَبٌ', tr: 'maktaboun', fr: 'un bureau', em: '🗄️' }]);
+  { ar: 'قَمِيصٌ', tr: 'qamîṣoun', fr: 'une chemise', em: '👕' }, { ar: 'مَكْتَبٌ', tr: 'maktaboun', fr: 'un bureau', em: '🗄️' },
+  { ar: 'دَفْتَرٌ', tr: 'daftaroun', fr: 'un cahier', em: '📒' }, { ar: 'مِنْدِيلٌ', tr: 'mindîloun', fr: 'un mouchoir', em: '🧻' }]);
 const V2 = fill([
-  { ar: 'طَبِيبٌ', tr: 'ṭabîboun', fr: 'un médecin', em: '🩺', person: true }, { ar: 'طَالِبٌ', tr: 'ṭâliboun', fr: 'un étudiant', em: '🎓', person: true },
+  { ar: 'طَبِيبٌ', tr: 'ṭabîboun', fr: 'un médecin', em: '🧑‍⚕️', person: true }, { ar: 'طَالِبٌ', tr: 'ṭâliboun', fr: 'un étudiant', em: '🧑‍🎓', person: true },
   { ar: 'مُعَلِّمٌ', tr: 'mou‘allimoun', fr: 'un enseignant', em: '👨‍🏫', person: true }, { ar: 'رَجُلٌ', tr: 'rajouloun', fr: 'un homme', em: '👨', person: true },
   { ar: 'تَاجِرٌ', tr: 'tâjiroun', fr: 'un commerçant', em: '🧑‍💼', person: true },
   { ar: 'قِطٌّ', tr: 'qiṭṭoun', fr: 'un chat', em: '🐱' }, { ar: 'كَلْبٌ', tr: 'kalboun', fr: 'un chien', em: '🐶' }, { ar: 'حِصَانٌ', tr: 'ḥiṣânoun', fr: 'un cheval', em: '🐴' },
-  { ar: 'دِيكٌ', tr: 'dîkoun', fr: 'un coq', em: '🐓' }]);
+  { ar: 'دِيكٌ', tr: 'dîkoun', fr: 'un coq', em: '🐓' }, { ar: 'فَلَّاحٌ', tr: 'fallâḥoun', fr: 'un paysan', em: '👨‍🌾', person: true }]);
 const V3 = fill([
   { ar: 'نَجْمٌ', tr: 'najmoun', fr: 'une étoile', em: '⭐' }, { ar: 'قَمَرٌ', tr: 'qamaroun', fr: 'une lune', em: '🌙' }, { ar: 'جَبَلٌ', tr: 'jabaloun', fr: 'une montagne', em: '⛰️' },
   { ar: 'بَحْرٌ', tr: 'baḥroun', fr: 'une mer', em: '🌊' }, { ar: 'جَمَلٌ', tr: 'jamaloun', fr: 'un chameau', em: '🐪' }, { ar: 'فِيلٌ', tr: 'fîloun', fr: 'un éléphant', em: '🐘' },
-  { ar: 'سَمَكٌ', tr: 'samakoun', fr: 'un poisson', em: '🐟' }]);
+  { ar: 'سَمَكٌ', tr: 'samakoun', fr: 'un poisson', em: '🐟' },
+  { ar: 'حَجَرٌ', tr: 'ḥajaroun', fr: 'une pierre', em: '🪨' }, { ar: 'لَبَنٌ', tr: 'labanoun', fr: 'du lait', em: '🥛' }, { ar: 'سُكَّرٌ', tr: 'soukkaroun', fr: 'du sucre', em: '🍬' }]);
 const V4 = fill([
   { ar: 'كَبِيرٌ', tr: 'kabîroun', fr: 'grand' }, { ar: 'صَغِيرٌ', tr: 'ṣaghîroun', fr: 'petit' }, { ar: 'جَدِيدٌ', tr: 'jadîdoun', fr: 'nouveau, neuf' },
-  { ar: 'قَدِيمٌ', tr: 'qadîmoun', fr: 'ancien, vieux' }, { ar: 'جَمِيلٌ', tr: 'jamîloun', fr: 'beau' }, { ar: 'نَظِيفٌ', tr: 'naẓîfoun', fr: 'propre' }]);
+  { ar: 'قَدِيمٌ', tr: 'qadîmoun', fr: 'ancien, vieux' }, { ar: 'جَمِيلٌ', tr: 'jamîloun', fr: 'beau' }, { ar: 'نَظِيفٌ', tr: 'naẓîfoun', fr: 'propre' },
+  { ar: 'وَسِخٌ', fr: 'sale' }, { ar: 'بَارِدٌ', fr: 'froid' }, { ar: 'حَارٌّ', fr: 'chaud, brûlant' }, { ar: 'ثَقِيلٌ', fr: 'lourd' }, { ar: 'خَفِيفٌ', fr: 'léger' },
+  { ar: 'قَرِيبٌ', fr: 'proche' }, { ar: 'بَعِيدٌ', fr: 'loin, lointain' }, { ar: 'مَكْسُورٌ', fr: 'cassé' }, { ar: 'حُلْوٌ', fr: 'sucré, doux' },
+  { ar: 'جَالِسٌ', fr: 'assis' }, { ar: 'وَاقِفٌ', fr: 'debout' }, { ar: 'مَرِيضٌ', fr: 'malade' }]);
 const V5 = fill([
   { ar: 'فَصْلٌ', tr: 'faṣloun', fr: 'une classe', em: '🏫' }, { ar: 'مَطْبَخٌ', tr: 'maṭbakhoun', fr: 'une cuisine', em: '🍳' }, { ar: 'حَقِيبَةٌ', tr: 'ḥaqîbatoun', fr: 'un sac', em: '🎒' },
-  { ar: 'خُبْزٌ', tr: 'khoubzoun', fr: 'du pain', em: '🍞' }, { ar: 'أَيْنَ', tr: 'ayna', fr: 'où ?' }, { ar: 'فِي', tr: 'fî', fr: 'dans' }, { ar: 'عَلَى', tr: '‘alâ', fr: 'sur' }]);
+  { ar: 'خُبْزٌ', tr: 'khoubzoun', fr: 'du pain', em: '🍞' },
+  { ar: 'غُرْفَةٌ', fr: 'une chambre', em: '🛌' }, { ar: 'حَمَّامٌ', fr: 'une salle de bain', em: '🛁' }, { ar: 'دُكَّانٌ', fr: 'une boutique', em: '🏪' }, { ar: 'سَمَاءٌ', fr: 'un ciel', em: '🌌' }, { ar: 'أَيْنَ', tr: 'ayna', fr: 'où ?' }, { ar: 'فِي', tr: 'fî', fr: 'dans' }, { ar: 'عَلَى', tr: '‘alâ', fr: 'sur' }]);
 const V6 = fill([
   { ar: 'أَنَا', tr: 'anâ', fr: 'moi, je' }, { ar: 'أَنْتَ', tr: 'anta', fr: 'toi, tu (garçon)' }, { ar: 'مِنْ أَيْنَ', tr: 'min ayna', fr: 'd’où ?' },
   { ar: 'الْمَغْرِبُ', tr: 'al-maghribou', fr: 'le Maroc' }, { ar: 'فَرَنْسَا', tr: 'faransâ', fr: 'la France' }, { ar: 'مِصْرُ', tr: 'miṣrou', fr: 'l’Égypte' },
-  { ar: 'الْجَزَائِرُ', tr: 'al-jazâ’irou', fr: 'l’Algérie' }, { ar: 'تُونِسُ', tr: 'toûnisou', fr: 'la Tunisie' }, { ar: 'الْهِنْدُ', tr: 'al-hindou', fr: 'l’Inde' }]);
+  { ar: 'الْجَزَائِرُ', tr: 'al-jazâ’irou', fr: 'l’Algérie' }, { ar: 'تُونِسُ', tr: 'toûnisou', fr: 'la Tunisie' }, { ar: 'الْهِنْدُ', tr: 'al-hindou', fr: 'l’Inde' },
+  { ar: 'إِلَى', tr: 'ilâ', fr: 'vers, à (destination)' }, { ar: 'ذَهَبَ', tr: 'dhahaba', fr: 'il est allé', em: '🚶' }, { ar: 'خَرَجَ', tr: 'kharaja', fr: 'il est sorti', em: '🚪' }]);
 
 /* Formes définies et compléments (pour la translittération) */
 addTr([
@@ -445,30 +453,38 @@ addTr([
 const S1 = fill([
   { ar: 'هَذَا بَيْتٌ.', fr: 'Ceci est une maison.', em: '🏠' }, { ar: 'هَذَا كِتَابٌ.', fr: 'Ceci est un livre.', em: '📖' },
   { ar: 'هَذَا مَسْجِدٌ.', fr: 'Ceci est une mosquée.', em: '🕌' }, { ar: 'هَذَا وَلَدٌ.', fr: 'Voici un garçon.', em: '👦' },
-  { ar: 'هَذَا مِفْتَاحٌ.', fr: 'Ceci est une clé.', em: '🔑' }, { ar: 'هَذَا سَرِيرٌ.', fr: 'Ceci est un lit.', em: '🛏️' }]);
+  { ar: 'هَذَا مِفْتَاحٌ.', fr: 'Ceci est une clé.', em: '🔑' }, { ar: 'هَذَا سَرِيرٌ.', fr: 'Ceci est un lit.', em: '🛏️' },
+  { ar: 'هَذَا دَفْتَرٌ.', fr: 'Ceci est un cahier.', em: '📒' }, { ar: 'هَذَا كُرْسِيٌّ.', fr: 'Ceci est une chaise.', em: '🪑' }]);
 const S2 = fill([
   { ar: 'مَا هَذَا؟', fr: 'Qu’est-ce que c’est ?' }, { ar: 'هَذَا قَلَمٌ.', fr: 'C’est un stylo.' },
   { ar: 'مَنْ هَذَا؟', fr: 'Qui est-ce ?' }, { ar: 'هَذَا طَبِيبٌ.', fr: 'C’est un médecin.' },
   { ar: 'أَهَذَا بَيْتٌ؟', fr: 'Est-ce une maison ?' }, { ar: 'نَعَمْ، هَذَا بَيْتٌ.', fr: 'Oui, c’est une maison.' },
-  { ar: 'أَهَذَا كَلْبٌ؟', fr: 'Est-ce un chien ?' }, { ar: 'لَا، هَذَا قِطٌّ.', fr: 'Non, c’est un chat.' }]);
+  { ar: 'أَهَذَا كَلْبٌ؟', fr: 'Est-ce un chien ?' }, { ar: 'لَا، هَذَا قِطٌّ.', fr: 'Non, c’est un chat.' },
+  { ar: 'مَنْ هَذَا؟ هَذَا فَلَّاحٌ.', fr: 'Qui est-ce ? C’est un paysan.' }, { ar: 'أَهَذَا طَالِبٌ؟ نَعَمْ.', fr: 'Est-ce un étudiant ? Oui.' }]);
 const S3 = fill([
   { ar: 'ذَلِكَ نَجْمٌ.', fr: 'Cela (là-bas) est une étoile.' }, { ar: 'ذَلِكَ جَبَلٌ.', fr: 'Cela (là-bas) est une montagne.' },
   { ar: 'هَذَا قَلَمٌ وَذَلِكَ كِتَابٌ.', fr: 'Ceci est un stylo et cela est un livre.' }, { ar: 'مَا ذَلِكَ؟', fr: 'Qu’est-ce que c’est, là-bas ?' },
-  { ar: 'ذَلِكَ قَمَرٌ.', fr: 'Là-bas, c’est la lune.' }, { ar: 'أَذَلِكَ جَمَلٌ؟', fr: 'Est-ce un chameau, là-bas ?' }, { ar: 'لَا، ذَلِكَ حِصَانٌ.', fr: 'Non, c’est un cheval.' }]);
+  { ar: 'ذَلِكَ قَمَرٌ.', fr: 'Là-bas, c’est la lune.' }, { ar: 'أَذَلِكَ جَمَلٌ؟', fr: 'Est-ce un chameau, là-bas ?' }, { ar: 'لَا، ذَلِكَ حِصَانٌ.', fr: 'Non, c’est un cheval.' },
+  { ar: 'هَذَا لَبَنٌ وَذَلِكَ سُكَّرٌ.', fr: 'Ceci est du lait et cela du sucre.' }, { ar: 'أَذَلِكَ حَجَرٌ؟ نَعَمْ، ذَلِكَ حَجَرٌ.', fr: 'Est-ce une pierre, là-bas ? Oui, c’est une pierre.' }]);
 const S4 = fill([
   { ar: 'الْبَيْتُ كَبِيرٌ.', fr: 'La maison est grande.' }, { ar: 'الْقَلَمُ جَدِيدٌ.', fr: 'Le stylo est neuf.' },
   { ar: 'الْكِتَابُ قَدِيمٌ.', fr: 'Le livre est vieux.' }, { ar: 'الْمَسْجِدُ جَمِيلٌ.', fr: 'La mosquée est belle.' },
-  { ar: 'الْوَلَدُ صَغِيرٌ.', fr: 'Le garçon est petit.' }, { ar: 'الْقَمِيصُ نَظِيفٌ.', fr: 'La chemise est propre.' }]);
+  { ar: 'الْوَلَدُ صَغِيرٌ.', fr: 'Le garçon est petit.' }, { ar: 'الْقَمِيصُ نَظِيفٌ.', fr: 'La chemise est propre.' },
+  { ar: 'الْمَاءُ بَارِدٌ.', fr: 'L’eau est froide.' }, { ar: 'الشَّايُ حَارٌّ.', fr: 'Le thé est chaud.' }, { ar: 'الْحَجَرُ ثَقِيلٌ.', fr: 'La pierre est lourde.' },
+  { ar: 'الْقَلَمُ مَكْسُورٌ.', fr: 'Le stylo est cassé.' }, { ar: 'الْمَسْجِدُ قَرِيبٌ وَالْجَبَلُ بَعِيدٌ.', fr: 'La mosquée est proche et la montagne est loin.' }]);
 const S5 = fill([
   { ar: 'أَيْنَ الْكِتَابُ؟', fr: 'Où est le livre ?' }, { ar: 'الْكِتَابُ عَلَى الْمَكْتَبِ.', fr: 'Le livre est sur le bureau.' },
   { ar: 'الْوَلَدُ فِي الْبَيْتِ.', fr: 'Le garçon est dans la maison.' }, { ar: 'الْقِطُّ عَلَى السَّرِيرِ.', fr: 'Le chat est sur le lit.' },
   { ar: 'الْمُعَلِّمُ فِي الْفَصْلِ.', fr: 'L’enseignant est dans la classe.' }, { ar: 'الْقَلَمُ فِي الْحَقِيبَةِ.', fr: 'Le stylo est dans le sac.' },
-  { ar: 'الْخُبْزُ فِي الْمَطْبَخِ.', fr: 'Le pain est dans la cuisine.' }, { ar: 'الطَّالِبُ عَلَى الْكُرْسِيِّ.', fr: 'L’étudiant est sur la chaise.' }]);
+  { ar: 'الْخُبْزُ فِي الْمَطْبَخِ.', fr: 'Le pain est dans la cuisine.' }, { ar: 'الطَّالِبُ عَلَى الْكُرْسِيِّ.', fr: 'L’étudiant est sur la chaise.' },
+  { ar: 'الْقَمَرُ فِي السَّمَاءِ.', fr: 'La lune est dans le ciel.' }, { ar: 'التَّاجِرُ فِي الدُّكَّانِ.', fr: 'Le commerçant est dans la boutique.' }, { ar: 'أَيْنَ الْوَلَدُ؟ الْوَلَدُ فِي الْغُرْفَةِ.', fr: 'Où est le garçon ? Le garçon est dans la chambre.' }]);
 const S6 = fill([
   { ar: 'مِنْ أَيْنَ أَنْتَ؟', fr: 'D’où viens-tu ?' }, { ar: 'أَنَا مِنَ الْمَغْرِبِ.', fr: 'Je viens du Maroc.' },
   { ar: 'أَنَا مِنْ فَرَنْسَا.', fr: 'Je viens de France.' }, { ar: 'حَامِدٌ مِنْ مِصْرَ.', fr: 'Hamid vient d’Égypte.' },
   { ar: 'يَاسِرٌ مِنَ الْجَزَائِرِ.', fr: 'Yasser vient d’Algérie.' }, { ar: 'خَالِدٌ مِنْ تُونِسَ.', fr: 'Khaled vient de Tunisie.' },
-  { ar: 'مَنْ هَذَا؟ هَذَا مُحَمَّدٌ.', fr: 'Qui est-ce ? C’est Mohammed.' }, { ar: 'مُحَمَّدٌ مِنَ الْهِنْدِ.', fr: 'Mohammed vient d’Inde.' }]);
+  { ar: 'مَنْ هَذَا؟ هَذَا مُحَمَّدٌ.', fr: 'Qui est-ce ? C’est Mohammed.' }, { ar: 'مُحَمَّدٌ مِنَ الْهِنْدِ.', fr: 'Mohammed vient d’Inde.' },
+  { ar: 'ذَهَبَ حَامِدٌ إِلَى الْمَسْجِدِ.', fr: 'Hamid est allé à la mosquée.' }, { ar: 'خَرَجَ الْمُعَلِّمُ مِنَ الْفَصْلِ.', fr: 'L’enseignant est sorti de la classe.' },
+  { ar: 'ذَهَبَ التَّاجِرُ إِلَى الدُّكَّانِ.', fr: 'Le commerçant est allé à la boutique.' }, { ar: 'خَرَجَ الْوَلَدُ مِنَ الْبَيْتِ.', fr: 'Le garçon est sorti de la maison.' }]);
 
 function vocabEx(vocab, n) {
   const ex = [];
@@ -493,6 +509,46 @@ function sentenceEx(sents, nMeaning, nOrder) {
   return ex;
 }
 const things = V1.filter(v => v.em);
+/* Scènes illustrées (voir parsePics dans lessons.js) : [images, question, bonne réponse, mauvaises…] */
+const SC3 = [
+  ['📖 ~⭐', '', 'هَذَا كِتَابٌ وَذَلِكَ نَجْمٌ.', 'ذَلِكَ كِتَابٌ وَهَذَا نَجْمٌ.'],
+  ['✏️ ~⛰️', '', 'هَذَا قَلَمٌ وَذَلِكَ جَبَلٌ.', 'ذَلِكَ قَلَمٌ وَهَذَا جَبَلٌ.'],
+  ['~🐪', 'أَذَلِكَ حِصَانٌ؟', 'لَا، ذَلِكَ جَمَلٌ.', 'نَعَمْ، ذَلِكَ حِصَانٌ.'],
+  ['~🌙', 'مَا ذَلِكَ؟', 'ذَلِكَ قَمَرٌ.', 'هَذَا قَمَرٌ.', 'ذَلِكَ نَجْمٌ.'],
+  ['🐟 ~🐘', '', 'هَذَا سَمَكٌ وَذَلِكَ فِيلٌ.', 'هَذَا فِيلٌ وَذَلِكَ سَمَكٌ.'],
+  ['🥛 ~🍬', '', 'هَذَا لَبَنٌ وَذَلِكَ سُكَّرٌ.', 'ذَلِكَ لَبَنٌ وَهَذَا سُكَّرٌ.'],
+];
+const SC4 = [
+  ['🧊 💧', '', 'الْمَاءُ بَارِدٌ.', 'الْمَاءُ حَارٌّ.'],
+  ['🍵 🔥', '', 'الشَّايُ حَارٌّ.', 'الشَّايُ بَارِدٌ.'],
+  ['🐘', '', 'الْفِيلُ كَبِيرٌ.', 'الْفِيلُ صَغِيرٌ.'],
+  ['✏️ 💥', '', 'الْقَلَمُ مَكْسُورٌ.', 'الْقَلَمُ جَدِيدٌ.'],
+  ['👕 ✨', '', 'الْقَمِيصُ نَظِيفٌ.', 'الْقَمِيصُ وَسِخٌ.'],
+  ['🧍|حَامِدٌ', '', 'حَامِدٌ وَاقِفٌ.', 'حَامِدٌ جَالِسٌ.'],
+  ['🧑>🪑|خَالِدٌ', '', 'خَالِدٌ جَالِسٌ.', 'خَالِدٌ وَاقِفٌ.'],
+  ['🪨', '', 'الْحَجَرُ ثَقِيلٌ.', 'الْحَجَرُ خَفِيفٌ.'],
+  ['🍬 😋', '', 'السُّكَّرُ حُلْوٌ.', 'السُّكَّرُ حَارٌّ.'],
+  ['👦 🤒', '', 'الْوَلَدُ مَرِيضٌ.', 'الْوَلَدُ جَدِيدٌ.'],
+  ['🕌 ~⛰️', '', 'الْمَسْجِدُ قَرِيبٌ وَالْجَبَلُ بَعِيدٌ.', 'الْمَسْجِدُ بَعِيدٌ وَالْجَبَلُ قَرِيبٌ.'],
+];
+const SC5 = [
+  ['📖>🗄️', 'أَيْنَ الْكِتَابُ؟', 'الْكِتَابُ عَلَى الْمَكْتَبِ.', 'الْكِتَابُ فِي الْمَكْتَبِ.', 'الْكِتَابُ عَلَى الْمَكْتَبُ.'],
+  ['🐱>🛏️', 'أَيْنَ الْقِطُّ؟', 'الْقِطُّ عَلَى السَّرِيرِ.', 'الْقِطُّ فِي الْمَطْبَخِ.', 'الْقِطُّ عَلَى السَّرِيرُ.'],
+  ['✏️@🎒', 'أَيْنَ الْقَلَمُ؟', 'الْقَلَمُ فِي الْحَقِيبَةِ.', 'الْقَلَمُ عَلَى الْحَقِيبَةِ.', 'الْقَلَمُ فِي الْحَقِيبَةُ.'],
+  ['🌙@🌌', 'أَيْنَ الْقَمَرُ؟', 'الْقَمَرُ فِي السَّمَاءِ.', 'الْقَمَرُ فِي الْبَيْتِ.', 'الْقَمَرُ عَلَى الْمَكْتَبِ.'],
+  ['👦@🏠', 'أَيْنَ الْوَلَدُ؟', 'الْوَلَدُ فِي الْبَيْتِ.', 'الْوَلَدُ فِي الْمَسْجِدِ.', 'الْوَلَدُ عَلَى الْبَيْتِ.'],
+  ['🍞@🍳', 'أَيْنَ الْخُبْزُ؟', 'الْخُبْزُ فِي الْمَطْبَخِ.', 'الْخُبْزُ فِي الْحَمَّامِ.', 'الْخُبْزُ فِي الْمَطْبَخُ.'],
+  ['🧑‍🎓>🪑', 'أَيْنَ الطَّالِبُ؟', 'الطَّالِبُ عَلَى الْكُرْسِيِّ.', 'الطَّالِبُ فِي الْكُرْسِيِّ.', 'الطَّالِبُ عَلَى الْكُرْسِيُّ.'],
+  ['🧔@🕌|مُحَمَّدٌ', 'أَيْنَ مُحَمَّدٌ؟', 'مُحَمَّدٌ فِي الْمَسْجِدِ.', 'مُحَمَّدٌ فِي الْمَطْبَخِ.', 'مُحَمَّدٌ عَلَى الْمَسْجِدِ.'],
+  ['🧑‍💼@🏪', 'أَيْنَ التَّاجِرُ؟', 'التَّاجِرُ فِي الدُّكَّانِ.', 'التَّاجِرُ فِي الْحَمَّامِ.', 'التَّاجِرُ فِي الدُّكَّانُ.'],
+];
+const SC6 = [
+  ['🚶|حَامِدٌ ➡️ 🕌', '', 'ذَهَبَ حَامِدٌ إِلَى الْمَسْجِدِ.', 'خَرَجَ حَامِدٌ مِنَ الْمَسْجِدِ.'],
+  ['🏫 ➡️ 👨‍🏫', '', 'خَرَجَ الْمُعَلِّمُ مِنَ الْفَصْلِ.', 'ذَهَبَ الْمُعَلِّمُ إِلَى الْفَصْلِ.'],
+  ['🧑‍💼 ➡️ 🏪', '', 'ذَهَبَ التَّاجِرُ إِلَى الدُّكَّانِ.', 'خَرَجَ التَّاجِرُ مِنَ الدُّكَّانِ.'],
+  ['🏠 ➡️ 👦', '', 'خَرَجَ الْوَلَدُ مِنَ الْبَيْتِ.', 'ذَهَبَ الْوَلَدُ إِلَى الْبَيْتِ.'],
+  ['🧑‍⚕️ ➡️ 🛁', '', 'ذَهَبَ الطَّبِيبُ إِلَى الْحَمَّامِ.', 'خَرَجَ الطَّبِيبُ مِنَ الْحَمَّامِ.'],
+];
 const T_UNITS = [
   { id: 't1', title: 'Leçon 1 — هَذَا : ceci', icon: 'هَذَا', slides: [
     { kind: 'text', title: 'Ceci est…', text: 'Premier mot très utile : <b>هَذَا</b> = « ceci », « voici ». On l’utilise pour montrer une chose ou une personne <b>proche</b>.<br><br>⚠️ On écrit هَذَا mais on prononce <b>hâ-dhâ</b> : le premier « â » ne s’écrit pas, c’est une petite exception.', ar: 'هَذَا', tr: 'hâdhâ', fr: 'ceci, voici' },
@@ -502,6 +558,7 @@ const T_UNITS = [
   ], make: () => {
     const ex = vocabEx(V1, 6);
     for (const w of sample(things, 3)) ex.push(choice({ q: 'Qu’est-ce que c’est ?', emoji: w.em, correct: { ar: 'هَذَا ' + w.ar }, wrongs: sample(things.filter(x => x.ar !== w.ar), 2).map(x => ({ ar: 'هَذَا ' + x.ar })), n: 2 }));
+    ex.push(...picQuiz(V1, 2, { kinds: ['tap'] }));
     ex.push(...sentenceEx(S1, 2, 1));
     ex.push(trace('هَذَا', 'Écris « hâdhâ » (ceci).'));
     return shuffle(ex);
@@ -522,6 +579,7 @@ const T_UNITS = [
     const c = pick(things);
     ex.push(choice({ q: 'أَهَذَا ' + c.ar + '؟  (regarde l’image)', emoji: c.em, say: 'أَهَذَا ' + c.ar + '؟', correct: { ar: 'نَعَمْ، هَذَا ' + c.ar + '.' }, wrongs: [{ ar: 'لَا، هَذَا ' + pick(things.filter(x => x.ar !== c.ar)).ar + '.' }], n: 1 }));
     ex.push(choice({ q: 'Comment dit-on « oui » ?', correct: { ar: 'نَعَمْ', tr: 'na‘am' }, wrongs: [{ ar: 'لَا', tr: 'lâ' }, { ar: 'مَنْ', tr: 'man' }] }));
+    ex.push(...picQuiz(V1.concat(V2), 3, { kinds: ['what', 'isit', 'what'] }));
     ex.push(...sentenceEx(S2, 2, 1));
     ex.push(trace('مَنْ', 'Écris « man » (qui ?).'));
     return shuffle(ex);
@@ -535,6 +593,8 @@ const T_UNITS = [
     const ex = vocabEx(V3, 5);
     for (const w of sample(V3, 2)) ex.push(choice({ q: 'Montre une chose LOIN (là-bas) :', big: '…… ' + w.ar, emoji: w.em, correct: { ar: 'ذَلِكَ' }, wrongs: [{ ar: 'هَذَا' }], n: 1, sayAfter: 'ذَلِكَ ' + w.ar }));
     for (const w of sample(things, 2)) ex.push(choice({ q: 'Montre une chose PROCHE (ici) :', big: '…… ' + w.ar, emoji: w.em, correct: { ar: 'هَذَا' }, wrongs: [{ ar: 'ذَلِكَ' }], n: 1, sayAfter: 'هَذَا ' + w.ar }));
+    ex.push(...picQuiz(V3, 2, { far: true, kinds: ['far', 'tap'] }));
+    ex.push(...scenes(SC3, 3));
     ex.push(...sentenceEx(S3, 2, 2));
     ex.push(trace('ذَلِكَ', 'Écris « dhâlika » (cela).'));
     return shuffle(ex);
@@ -556,6 +616,7 @@ const T_UNITS = [
     const defs = [['كِتَابٌ', 'الْكِتَابُ', 'الْكِتَابٌ', 'le livre'], ['بَيْتٌ', 'الْبَيْتُ', 'الْبَيْتٌ', 'la maison'], ['قَلَمٌ', 'الْقَلَمُ', 'الْقَلَمٌ', 'le stylo'], ['وَلَدٌ', 'الْوَلَدُ', 'الْوَلَدٌ', 'le garçon']];
     for (const [ind, def, bad, fr] of sample(defs, 2)) ex.push(choice({ q: 'Comment dit-on « ' + fr + ' » ?', correct: { ar: def }, wrongs: [{ ar: ind }, { ar: bad }] }));
     ex.push(...vocabEx(V4, 3));
+    ex.push(...scenes(SC4, 4));
     ex.push(...sentenceEx(S4, 2, 1));
     return shuffle(ex);
   } },
@@ -570,6 +631,8 @@ const T_UNITS = [
     for (const [s, ok, b1, b2] of sample(endings, 3)) ex.push(choice({ q: 'Choisis la bonne fin (attention à la kasra !) :', big: s, correct: { ar: ok }, wrongs: [{ ar: b1 }, { ar: b2 }], sayAfter: s.replace('……', ok) }));
     ex.push(choice({ q: 'Le chat est SUR le lit :', emoji: '🐱🛏️', correct: { ar: 'الْقِطُّ عَلَى السَّرِيرِ.' }, wrongs: [{ ar: 'الْقِطُّ فِي السَّرِيرِ.' }, { ar: 'الْقِطُّ عَلَى السَّرِيرُ.' }] }));
     ex.push(choice({ q: 'Comment dit-on « dans » ?', correct: { ar: 'فِي', tr: 'fî' }, wrongs: [{ ar: 'عَلَى', tr: '‘alâ' }, { ar: 'أَيْنَ', tr: 'ayna' }] }));
+    ex.push(...scenes(SC5, 4));
+    ex.push(...picQuiz(V5, 1, { kinds: ['tap'] }));
     ex.push(...sentenceEx(S5, 2, 2));
     ex.push(trace('أَيْنَ', 'Écris « ayna » (où ?).'));
     return shuffle(ex);
@@ -578,6 +641,7 @@ const T_UNITS = [
     { kind: 'text', title: 'D’où viens-tu ?', text: '<b>مِنْ</b> (min) = « de ».<br><b>مِنْ أَيْنَ</b> = « d’où ? »<br><b>أَنَا</b> = moi, je — <b>أَنْتَ</b> = toi, tu (à un garçon / un homme)', ar: 'مِنْ أَيْنَ أَنْتَ؟', tr: trOf('مِنْ أَيْنَ أَنْتَ؟'), fr: 'D’où viens-tu ?' },
     { kind: 'text', title: 'مِنْ devient مِنَ', text: 'Devant un mot avec <b>ال</b>, مِنْ devient <b>مِنَ</b> (mina) pour faciliter la prononciation.', ar: 'أَنَا مِنَ الْمَغْرِبِ.', tr: trOf('أَنَا مِنَ الْمَغْرِبِ.'), fr: 'Je viens du Maroc.' },
     { kind: 'text', title: 'Les noms propres', text: 'Un prénom comme مُحَمَّدٌ ou حَامِدٌ est déjà précis : il ne prend <b>pas</b> ال. Il garde souvent le tanwin.<br><br>Certains noms (مِصْرُ، تُونِسُ…) ne prennent ni tanwin ni kasra : après مِنْ ils finissent par une fatha. On verra pourquoi plus tard.', ar: 'حَامِدٌ مِنْ مِصْرَ.', tr: trOf('حَامِدٌ مِنْ مِصْرَ.'), fr: 'Hamid vient d’Égypte.' },
+    { kind: 'text', title: 'Aller vers… sortir de…', text: '<b>إِلَى</b> (ilâ) = « vers, à » (là où l’on va). Le nom qui suit prend la kasra, comme après مِنْ.<br><b>ذَهَبَ</b> = il est allé · <b>خَرَجَ</b> = il est sorti.<br><br>On met souvent le verbe en premier : on verra ça en détail à la leçon 13.', ar: 'ذَهَبَ حَامِدٌ إِلَى الْمَسْجِدِ.', tr: trOf('ذَهَبَ حَامِدٌ إِلَى الْمَسْجِدِ.'), fr: 'Hamid est allé à la mosquée.' },
     { kind: 'examples', title: 'Vocabulaire', items: V6 },
     { kind: 'examples', title: 'Phrases', items: S6 },
   ], make: () => {
@@ -586,6 +650,7 @@ const T_UNITS = [
     ex.push(choice({ q: 'Complète :', big: 'أَنَا …… فَرَنْسَا.', correct: { ar: 'مِنْ' }, wrongs: [{ ar: 'مَنْ' }, { ar: 'هَذَا' }], sayAfter: 'أَنَا مِنْ فَرَنْسَا.' }));
     ex.push(choice({ q: 'Comment demande-t-on « D’où viens-tu ? »', correct: { ar: 'مِنْ أَيْنَ أَنْتَ؟' }, wrongs: [{ ar: 'مَنْ أَنْتَ؟' }, { ar: 'أَيْنَ الْكِتَابُ؟' }] }));
     ex.push(choice({ q: 'Quel mot NE prend PAS ال ?', correct: { ar: 'مُحَمَّدٌ', t: 'un prénom' }, wrongs: [{ ar: 'كِتَابٌ' }, { ar: 'بَيْتٌ' }] }));
+    ex.push(...scenes(SC6, 3));
     ex.push(...sentenceEx(S6, 3, 2));
     ex.push(trace('أَنَا', 'Écris « anâ » (moi).'));
     return shuffle(ex);

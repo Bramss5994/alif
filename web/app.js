@@ -489,9 +489,22 @@ function screenExercises(m, u) {
   }
   show();
 }
+/* Vignette illustrée, collée sur la tablette comme une image de manuel */
+function picEl(x) {
+  if (x.arrow) return el('div', { class: 'parrow' }, x.em);
+  let inner;
+  if (x.on) inner = el('div', { class: 'pstack' }, el('span', { class: 'pe sm' }, x.on), el('span', { class: 'pe' }, x.base));
+  else if (x.under) inner = el('div', { class: 'pstack' }, el('span', { class: 'pe' }, x.base), el('span', { class: 'pe sm under' }, x.under));
+  else if (x.inn) inner = el('div', { class: 'pin' }, el('span', { class: 'pe' }, x.base), el('span', { class: 'pe sm' }, x.inn));
+  else inner = el('span', { class: 'pe' }, x.em);
+  return el('figure', { class: 'pic' + (x.far ? ' far' : '') }, inner,
+    x.lbl ? ar(x.lbl.replace(/_/g, ' '), 'plbl') : null,
+    x.far ? el('figcaption', { class: 'hand' }, 'là-bas…') : null);
+}
 function promptEl(ex) {
   const parts = [];
-  if (ex.emoji) parts.push(el('div', { class: 'pemoji' }, ex.emoji));
+  if (ex.pics) parts.push(el('div', { class: 'scene', dir: 'ltr' }, ex.pics.map(picEl)));
+  else if (ex.emoji) parts.push(el('div', { class: 'scene', dir: 'ltr' }, picEl({ em: ex.emoji })));
   if (ex.big) parts.push(ar(ex.big, 'pbig reveal'), trLine(ex.bigTr));
   if (ex.say) parts.push(el('div', { class: 'row center' }, spk(ex.say, ex.big ? 'Écouter' : 'Réécouter')));
   return el('div', { class: 'prompt' }, parts);
@@ -512,7 +525,8 @@ function optContent(o) {
 function exChoice(ex, box, next) {
   box.append(el('div', { class: 'q' }, titleEl({ title: ex.q })), promptEl(ex));
   const arabicOnly = ex.opts.every(o => o.ar && !o.t);
-  const grid = el('div', { class: 'grid opts n' + ex.opts.length + (arabicOnly ? ' aropts' : '') + (ex.opts.some(o => o.ar && o.ar.length > 14) ? ' long' : '') });
+  const picOnly = ex.opts.every(o => o.em && !o.ar && !o.t);
+  const grid = el('div', { class: 'grid opts n' + ex.opts.length + (arabicOnly ? ' aropts' : '') + (picOnly ? ' picopts' : '') + (ex.opts.some(o => o.ar && o.ar.length > 14) ? ' long' : '') });
   let done = false;
   ex.opts.forEach((o, k) => grid.append(el('button', { class: 'card opt', onclick: e => {
     if (done) return; done = true;
@@ -698,7 +712,7 @@ function screenSettings() {
       el('div', { class: 'row wrap' }, el('button', { class: 'btn', onclick: () => go(screenEditProfile, profile) }, '✏️ Modifier nom, image ou niveau'), reset, del));
   }
   items.push(el('h2', {}, 'ℹ️ À propos'),
-    el('p', { class: 'hint', html: 'Alif — version 2.2 La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
+    el('p', { class: 'hint', html: 'Alif — version 2.2.1 La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
   items.push(el('p', { class: 'credit-in' }, el('span', { class: 'hand' }, 'Créée par Ibrahim.o')));
   app.append(topbar('Réglages'), el('div', { class: 'panel' }, items));
 }
