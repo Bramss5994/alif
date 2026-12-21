@@ -715,14 +715,14 @@ function screenSettings() {
       el('div', { class: 'row wrap' }, el('button', { class: 'btn', onclick: () => go(screenEditProfile, profile) }, '✏️ Modifier nom, image ou niveau'), reset, del));
   }
   items.push(el('h2', {}, 'ℹ️ À propos'),
-    el('p', { class: 'hint', html: 'Alif — version 2.3.1<br>La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
+    el('p', { class: 'hint', html: 'Alif — version 2.4<br>La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
   items.push(el('p', { class: 'credit-in' }, el('span', { class: 'hand' }, 'Créée par Ibrahim.o')));
   app.append(topbar('Réglages'), el('div', { class: 'panel' }, items));
 }
 
 /* ================= Mises à jour à distance ================= */
 /* Numéro affiché (mis à jour à chaque publication par build.sh) */
-const ALIF_VERSION = 'Alif — version 2.3.1'.replace(' — version ', ' ');
+const ALIF_VERSION = 'Alif — version 2.4'.replace(' — version ', ' ');
 
 const Upd = {
   async info() {
@@ -759,7 +759,7 @@ window.alifUpdate = ev => {
   if (ev.type === 'apk' && ev.status === 'permission') return toast('Autorise Alif à installer des applis, puis reviens et appuie sur « Installer ».');
   if (ev.type === 'apk' && ev.status === 'installing') return toast('Installation de la mise à jour…');
   if (ev.type === 'web') return updBanner('Alif a été mis à jour ✨', ev.notes || 'Nouvelles leçons et améliorations.', 'Voir les nouveautés', Upd.reload);
-  if (ev.type === 'apk') return updBanner('Nouvelle version de l’appli prête', (ev.version ? 'Version ' + ev.version + '. ' : '') + (ev.notes || ''), 'Installer maintenant', Upd.install);
+  if (ev.type === 'apk') return updBanner('Nouvelle version de l’appli disponible', (ev.version ? 'Version ' + ev.version + '. ' : '') + (ev.notes || ''), 'Télécharger', Upd.install);
   if (ev.type === 'pc') return updBanner('Nouvelle version d’Alif prête', ev.notes || '', 'Redémarrer Alif', Upd.reload);
 };
 

@@ -8,10 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Build;
-import android.provider.Settings;
 
 import org.json.JSONObject;
 
@@ -131,57 +129,27 @@ public class Updater {
         emit("{\"type\":\"web\",\"status\":\"ready\",\"version\":" + ver + ",\"notes\":" + JSONObject.quote(notes) + "}");
     }
 
-    /* ---------- appli (APK) ---------- */
-    private File apkFile() { return new File(ctx.getCacheDir(), "alif-update.apk"); }
+    /* ---------- appli (APK) ----------
+       L'appli ne s'installe plus elle-même (pas de permission d'installer des applis,
+       ce qui déclenchait Play Protect). Elle prévient et ouvre le téléchargement. */
     public boolean hasPendingApk() {
-        return apkFile().exists() && prefs.getLong("apkCode", 0) > appCode();
+        return prefs.getLong("apkCode", 0) > appCode() && !prefs.getString("apkUrl", "").isEmpty();
     }
-    private void downloadApk(JSONObject apk, String notes) throws Exception {
-        long code = apk.getLong("code");
-        if (!(hasPendingApk() && prefs.getLong("apkCode", 0) == code)) {
-            File f = apkFile();
-            download(apk.getString("url"), f);
-            checkSha(f, apk.optString("sha256", ""));
-            prefs.edit().putLong("apkCode", code).putString("apkNotes", notes).apply();
-        }
-        notifyUser("Nouvelle version d’Alif prête", "Version " + apk.optString("version", "") + " — touchez pour l’installer.", true);
+    private void downloadApk(JSONObject apk, String notes) {
+        prefs.edit().putLong("apkCode", apk.optLong("code", 0)).putString("apkNotes", notes)
+                .putString("apkUrl", apk.optString("page", apk.optString("url", ""))).apply();
+        notifyUser("Nouvelle version d’Alif disponible", "Version " + apk.optString("version", "") + " — touchez pour la télécharger.", true);
         emit("{\"type\":\"apk\",\"status\":\"ready\",\"version\":" + JSONObject.quote(apk.optString("version", "")) + ",\"notes\":" + JSONObject.quote(notes) + "}");
     }
 
-    /** Installe l'APK téléchargé (le système affiche sa confirmation si nécessaire). */
+    /** Ouvre le téléchargement de la nouvelle version dans le navigateur. */
     public void install(final android.app.Activity act) {
         if (!hasPendingApk()) { emit("{\"type\":\"none\"}"); return; }
-        if (Build.VERSION.SDK_INT >= 26 && !ctx.getPackageManager().canRequestPackageInstalls()) {
-            try {
-                act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.getPackageName())));
-            } catch (Exception ignored) { }
-            emit("{\"type\":\"apk\",\"status\":\"permission\"}");
-            return;
+        try {
+            act.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(prefs.getString("apkUrl", ""))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            emit("{\"type\":\"error\",\"message\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}");
         }
-        new Thread(() -> {
-            try {
-                PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
-                PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                p.setAppPackageName(ctx.getPackageName());
-                if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-                int id = pi.createSession(p);
-                try (PackageInstaller.Session s = pi.openSession(id)) {
-                    File f = apkFile();
-                    try (OutputStream out = s.openWrite("alif.apk", 0, f.length()); InputStream in = new FileInputStream(f)) {
-                        byte[] buf = new byte[65536]; int n;
-                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                        s.fsync(out);
-                    }
-                    Intent i = new Intent(ctx, MainActivity.class).setAction(ACTION_STATUS);
-                    int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-                    PendingIntent pend = PendingIntent.getActivity(ctx, 7, i, flags);
-                    s.commit(pend.getIntentSender());
-                }
-                emit("{\"type\":\"apk\",\"status\":\"installing\"}");
-            } catch (Exception e) {
-                emit("{\"type\":\"error\",\"message\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}");
-            }
-        }).start();
     }
 
     /* ---------- notification ---------- */

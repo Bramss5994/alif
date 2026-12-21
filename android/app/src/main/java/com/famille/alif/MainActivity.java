@@ -75,14 +75,6 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         if (Updater.ACTION_INSTALL.equals(i.getAction())) {
             skipResume = true;
             updater.install(this);
-        } else if (Updater.ACTION_STATUS.equals(i.getAction())) {
-            int st = i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, -999);
-            if (st == android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (confirm != null) { skipResume = true; startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-            } else if (st != android.content.pm.PackageInstaller.STATUS_SUCCESS && web != null) {
-                web.evaluateJavascript("window.alifUpdate && window.alifUpdate({type:'error',message:'installation annulée'})", null);
-            }
         }
     }
 
