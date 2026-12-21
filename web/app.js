@@ -697,7 +697,7 @@ function screenSettings() {
     el('p', { class: 'hint' }, 'Conseil : laisse la prononciation latine au début, puis enlève-la quand tu sais lire, pour t’obliger à lire l’arabe.'),
   ];
   const updInfo = el('p', { class: 'hint' }, P.kind === 'web' ? 'Version navigateur : les mises à jour automatiques sont dans les applis Android et Windows.' : 'Recherche de la version…');
-  Upd.info().then(i => { if (i) updInfo.textContent = 'Appli ' + (i.app || '?') + ' — contenu n° ' + (i.web || '?') + '. Alif vérifie tout seul s’il y a du nouveau et l’installe.'; });
+  Upd.info().then(i => { if (i) updInfo.textContent = ALIF_VERSION + ' (contenu n° ' + (i.web || '?') + '). Alif vérifie tout seul s’il y a du nouveau et l’installe.'; });
   items.push(el('h2', {}, '🔄 Mises à jour'), updInfo,
     el('div', { class: 'row wrap' }, el('button', { class: 'btn', onclick: () => { toast('Recherche de mises à jour…'); Upd.check(); } }, 'Vérifier maintenant')));
   if (profile) {
@@ -715,12 +715,15 @@ function screenSettings() {
       el('div', { class: 'row wrap' }, el('button', { class: 'btn', onclick: () => go(screenEditProfile, profile) }, '✏️ Modifier nom, image ou niveau'), reset, del));
   }
   items.push(el('h2', {}, 'ℹ️ À propos'),
-    el('p', { class: 'hint', html: 'Alif — version 2.3 La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
+    el('p', { class: 'hint', html: 'Alif — version 2.3.1<br>La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
   items.push(el('p', { class: 'credit-in' }, el('span', { class: 'hand' }, 'Créée par Ibrahim.o')));
   app.append(topbar('Réglages'), el('div', { class: 'panel' }, items));
 }
 
 /* ================= Mises à jour à distance ================= */
+/* Numéro affiché (mis à jour à chaque publication par build.sh) */
+const ALIF_VERSION = 'Alif — version 2.3.1'.replace(' — version ', ' ');
+
 const Upd = {
   async info() {
     try {
