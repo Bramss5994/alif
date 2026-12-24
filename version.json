@@ -1,0 +1,22 @@
+{
+ "name": "2.5",
+ "notes": "Nouveau : le Coran ! Lecteur des 114 sourates (arabe, phonétique, traduction, couleurs du tajwid, récitation d’Al-Husary), cours de tajwid et apprentissage des petites sourates.",
+ "web": {
+  "version": 10,
+  "minCode": 5,
+  "minPc": 2,
+  "url": "https://raw.githubusercontent.com/Bramss5994/alif/updates/web.zip",
+  "sha256": "724b4b09bdcc67f52068e30d39a0206115f048fc9f4976598eef0013c562462d"
+ },
+ "android": {
+  "code": 6,
+  "version": "2.5",
+  "url": "https://raw.githubusercontent.com/Bramss5994/alif/updates/Alif.apk",
+  "sha256": "2b764b1af9699564c9c209e59373e336319943b50908dd85fe0401fa300d37bf"
+ },
+ "pc": {
+  "version": 2,
+  "url": "https://raw.githubusercontent.com/Bramss5994/alif/updates/pc.zip",
+  "sha256": "0f8bb6b52e28f64cfbd7784e61706757b7b1e595352e4192582055074550e790"
+ }
+}
