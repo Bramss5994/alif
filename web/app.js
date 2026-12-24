@@ -51,6 +51,7 @@ const Speech = {
   rate() { return Math.round((store.settings.rate || 0.85) * (profile ? lvl().rate : 1) * 100) / 100; },
   stop() {
     this.seq++;
+    try { if (window.QAudio) QAudio.stop(); } catch (e) {}
     if (this.audio) { try { this.audio.pause(); } catch (e) {} this.audio = null; }
     try { if (P.kind === 'android') AlifAndroid.stop(); } catch (e) {}
     try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
@@ -187,7 +188,7 @@ function render() {
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Transition native entre les écrans (View Transitions API) quand le moteur la connaît
   if (document.startViewTransition && !calm && render.ready) {
-    try { document.startViewTransition(draw).updateCallbackDone.then(() => setTimeout(focusDefault, 30)); return; } catch (e) {}
+    try { const vt = document.startViewTransition(draw); vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone.then(() => setTimeout(focusDefault, 30)).catch(() => {}); return; } catch (e) {}
   }
   draw(); render.ready = true; setTimeout(focusDefault, 30);
 }
@@ -318,6 +319,7 @@ function screenHome() {
     el('div', {}, el('div', { class: 'kicker' }, (Object.keys(profile.progress).length ? 'Continuer' : 'Commencer') + ' — niveau « ' + lvl().name + ' »'), el('div', { class: 'ctitle' }, unitTitle(nx.u)), el('div', { class: 'csub' }, nx.m.title)),
     el('div', { class: 'grow' }), el('div', { class: 'go' }, '▶')));
   else app.append(el('div', { class: 'card continue done' }, '🏆 Tu as terminé toutes les leçons de cette version. Bravo !'));
+  if (window.quranHomeCard) app.append(quranHomeCard());
   app.append(el('div', { class: 'grid modules' }, MODULES.map((m, i) => {
     const done = m.units.filter(u => prog(u.id)).length;
     const st = m.units.reduce((a, u) => a + ((prog(u.id) || {}).stars || 0), 0);
@@ -397,6 +399,7 @@ function revealAr(text, cls) {
 function replay(node) { node.classList.remove('reveal'); void node.offsetWidth; node.classList.add('reveal'); }
 
 function renderSlide(s, body) {
+  if (s.kind && s.kind.startsWith('q-') && window.renderQSlide) { renderQSlide(s, body); return; }
   if (s.kind === 'text') {
     body.append(el('h2', {}, s.title));
     if (s.ar) {
@@ -462,7 +465,7 @@ function screenExercises(m, u) {
   if (P.isTV) list = list.filter(e => e.type !== 'trace');
   setBookmark(u, 0, true);
   if (!list.length) { finishUnit(m, u, 1, 1); return; }
-  Speech.prefetch(list.flatMap(e => [e.say, e.sayAfter, ...(e.opts || []).map(o => o.ar)]));
+  Speech.prefetch(list.flatMap(e => [e.say, e.sayAfter, ...(e.opts || []).filter(o => !o.qf).map(o => o.ar)]));
   let idx = 0, good = 0;
   const wrap = el('div', { class: 'exwrap' });
   const bar = el('div', { class: 'bar thin' }, el('i'));
@@ -508,7 +511,10 @@ function promptEl(ex) {
   const parts = [];
   if (ex.pics) parts.push(el('div', { class: 'scene', dir: 'ltr' }, ex.pics.map(picEl)));
   else if (ex.emoji) parts.push(el('div', { class: 'scene', dir: 'ltr' }, picEl({ em: ex.emoji })));
-  if (ex.big) parts.push(ar(ex.big, 'pbig reveal'), trLine(ex.bigTr));
+  if (ex.bigHtml) parts.push(el('div', { class: 'ar quran pbigq reveal', dir: 'rtl', lang: 'ar', html: ex.bigHtml }));
+  if (ex.big) parts.push(ar(ex.big, 'pbig reveal' + (ex.bigQ ? ' quran' : '')), trLine(ex.bigTr));
+  if (ex.bigPh) parts.push(el('div', { class: 'qph center' }, ex.bigPh));
+  if (ex.audio) parts.push(el('div', { class: 'row center' }, qPlayBtn(ex.audio, ex.audioLabel || 'Écouter le récitateur')));
   if (ex.say) parts.push(el('div', { class: 'row center' }, spk(ex.say, ex.big ? 'Écouter' : 'Réécouter')));
   return el('div', { class: 'prompt' }, parts);
 }
@@ -522,7 +528,8 @@ function feedback(box, ok, detail, onNext) {
   setTimeout(() => { const b = fb.querySelector('button'); b.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60);
 }
 function optContent(o) {
-  return [o.em ? el('span', { class: 'emo' }, o.em) : null, o.ar ? ar(o.ar, 'opt-ar') : null,
+  return [o.em ? el('span', { class: 'emo' }, o.em) : null, o.ar ? ar(o.ar, 'opt-ar' + (o.qf ? ' quran' : '')) : null,
+    o.ph ? el('div', { class: 'opt-ph' }, o.ph) : null,
     o.tr && showTr() ? el('div', { class: 'tr' }, o.tr) : null, o.t ? el('div', { class: 'opt-t' }, o.t) : null];
 }
 function exChoice(ex, box, next) {
@@ -540,7 +547,8 @@ function exChoice(ex, box, next) {
     [...grid.children].forEach(b => b.disabled = true);
     if (ex.sayAfter) setTimeout(() => Speech.speak(ex.sayAfter), 250);
     const c = ex.opts[ex.ok];
-    feedback(box, ok, ok ? null : el('span', {}, 'La bonne réponse : ', c.ar ? ar(c.ar, 'inl') : null, c.t ? ' ' + c.t : ''), () => next(ok));
+    if (ex.audioAfter && window.QAudio) QAudio.play(ex.audioAfter);
+    feedback(box, ok, ok ? (ex.note ? el('span', {}, ex.note) : null) : el('span', {}, 'La bonne réponse : ', c.ar ? ar(c.ar, 'inl' + (c.qf ? ' quran' : '')) : null, c.ph ? ' ' + c.ph : '', c.t ? ' ' + c.t : '', ex.note ? el('div', {}, ex.note) : null), () => next(ok));
   } }, optContent(o))));
   box.append(grid);
   if (ex.autoSay && ex.say) setTimeout(() => Speech.speak(ex.say), 400);
@@ -551,19 +559,22 @@ function exOrder(ex, box, next) {
   const picked = [];
   const answer = el('div', { class: 'answer', dir: 'rtl' });
   const pool = el('div', { class: 'pool', dir: 'rtl' });
-  box.append(el('div', { class: 'q' }, ex.q), el('div', { class: 'fr center big' }, '« ' + ex.fr + ' »'), el('div', { class: 'row center' }, spk(ex.say, 'Écouter la phrase')), answer, pool);
+  box.append(el('div', { class: 'q' }, ex.q), el('div', { class: 'fr center big' }, '« ' + ex.fr + ' »'),
+    ex.ph ? el('div', { class: 'qph center' }, ex.ph) : null,
+    el('div', { class: 'row center' }, ex.audio ? qPlayBtn(ex.audio, 'Écouter le verset') : spk(ex.say, 'Écouter la phrase')), answer, pool);
+  const wcls = ex.qf ? 'quran' : '';
   function draw() {
     answer.innerHTML = ''; pool.innerHTML = '';
     if (!picked.length) answer.append(el('span', { class: 'placeholder' }, '… choisis les mots ci-dessous …'));
-    picked.forEach((x, k) => answer.append(el('button', { class: 'chip on', onclick: () => { picked.splice(k, 1); draw(); } }, ar(x.w))));
-    words.forEach(x => { if (!picked.includes(x)) pool.append(el('button', { class: 'chip', onclick: () => { picked.push(x); draw(); const f = pool.querySelector('button') || check; f.focus({ preventScroll: true }); } }, ar(x.w))); });
+    picked.forEach((x, k) => answer.append(el('button', { class: 'chip on', onclick: () => { picked.splice(k, 1); draw(); } }, ar(x.w, wcls))));
+    words.forEach(x => { if (!picked.includes(x)) pool.append(el('button', { class: 'chip', onclick: () => { picked.push(x); draw(); const f = pool.querySelector('button') || check; f.focus({ preventScroll: true }); } }, ar(x.w, wcls))); });
     check.disabled = picked.length !== words.length;
   }
   const check = el('button', { class: 'btn primary', onclick: () => {
     const ok = picked.map(x => x.w).join(' ') === ex.words.join(' ');
     [...answer.children, ...pool.children].forEach(b => b.disabled = true); check.disabled = true; clear.disabled = true;
-    Speech.speak(ex.say);
-    feedback(box, ok, el('span', {}, ar(ex.words.join(' '), 'inl'), trLine(ex.tr)), () => next(ok));
+    if (ex.audio && window.QAudio) QAudio.play(ex.audio); else Speech.speak(ex.say);
+    feedback(box, ok, el('span', {}, ar(ex.words.join(' '), 'inl ' + wcls), ex.ph ? el('div', { class: 'qph' }, ex.ph) : trLine(ex.tr)), () => next(ok));
   } }, 'Vérifier ✔');
   const clear = el('button', { class: 'btn', onclick: () => { picked.length = 0; draw(); } }, 'Effacer');
   box.append(el('div', { class: 'row center' }, clear, check));
@@ -715,14 +726,14 @@ function screenSettings() {
       el('div', { class: 'row wrap' }, el('button', { class: 'btn', onclick: () => go(screenEditProfile, profile) }, '✏️ Modifier nom, image ou niveau'), reset, del));
   }
   items.push(el('h2', {}, 'ℹ️ À propos'),
-    el('p', { class: 'hint', html: 'Alif — version 2.4<br>La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.' }));
+    el('p', { class: 'hint', html: 'Alif — version 2.5<br>La progression suit le sommaire des <b>Tomes de Médine</b>. Les explications, phrases et exercices ont été écrits pour cette appli. La voix est une voix de synthèse : pour une récitation parfaite, rien ne remplace un enseignant.<br><br><b>Coran</b> : texte du Mushaf de Médine (lecture Hafs, Complexe du Roi Fahd, licence CC BY-SA), traduction de Muhammad Hamidullah, récitation de Mahmoud Khalil Al-Husary (EveryAyah). La phonétique et les couleurs du tajwid sont une aide : vérifie toujours avec l’écoute du récitateur.' }));
   items.push(el('p', { class: 'credit-in' }, el('span', { class: 'hand' }, 'Créée par Ibrahim.o')));
   app.append(topbar('Réglages'), el('div', { class: 'panel' }, items));
 }
 
 /* ================= Mises à jour à distance ================= */
 /* Numéro affiché (mis à jour à chaque publication par build.sh) */
-const ALIF_VERSION = 'Alif — version 2.4'.replace(' — version ', ' ');
+const ALIF_VERSION = 'Alif — version 2.5'.replace(' — version ', ' ');
 
 const Upd = {
   async info() {

@@ -338,3 +338,64 @@ body[data-level=enfant] .q{font-size:1.6em}
 .player .behind{align-self:start;justify-self:end;margin:-.25em -.45em 0 0;opacity:.95}
 .pcount{display:grid;grid-template-columns:repeat(5,auto);gap:.05em .2em;font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.15;justify-content:center;max-width:9em}
 .pcount.many{font-size:clamp(1.6rem,3.6vw,2.5rem)}
+
+/* ===================== Le Coran ===================== */
+:root{--tj-g:#178A3E;--tj-k:#5E8C0E;--tj-d:#0B7285;--tj-n:#5B6B80;--tj-m:#0E8F70;--tj-q:#7A3FD1;--tj-l:#1F5FD6;--tj-a:#D03A2A;--tj-b:#8E1B1B;--tj-s:#A9A096}
+.quran{font-family:'AmiriQuran','Naskh',serif;font-feature-settings:normal;line-height:2.25;word-spacing:.08em}
+.quran i{font-style:normal}
+.quran i.g{color:var(--tj-g)}.quran i.k{color:var(--tj-k)}.quran i.d{color:var(--tj-d)}.quran i.n{color:var(--tj-n)}.quran i.m{color:var(--tj-m)}
+.quran i.q{color:var(--tj-q)}.quran i.l{color:var(--tj-l)}.quran i.a{color:var(--tj-a)}.quran i.b{color:var(--tj-b)}.quran i.s{color:var(--tj-s)}
+.quran i.hl{color:var(--fes);background:rgba(35,80,166,.16);border-radius:.3em;box-shadow:0 0 0 .14em rgba(35,80,166,.16);text-decoration:underline 3px rgba(35,80,166,.55);text-underline-offset:.5em}
+.quran.notj i:not(.hl),.no-tj .quran i:not(.hl){color:inherit}
+.qend{font-size:.85em;color:var(--wood);white-space:nowrap}
+.qph{font-family:'Bricolage',system-ui,sans-serif;color:#5b4636;font-size:1.02rem;line-height:1.5;margin:.15em 0 .2em}
+.qph.center{text-align:center;font-size:1.15rem}
+.qtr{color:#4a3b2e;font-size:.98rem;line-height:1.45;opacity:.9}
+.no-ph .qph{display:none}.no-tr .qtr{display:none}
+.qref{font-size:.8rem;color:var(--wood);margin-top:.2em}
+.qverse{text-align:center;padding:.4em 0}
+.qverse .quran{font-size:1.9rem}.qverse.big .quran{font-size:2.3rem}
+.qexample{margin:.6em 0 1em;padding:.4em .6em;border-top:1px dashed rgba(43,29,20,.2)}
+.pbigq{font-size:2.1rem;text-align:center;margin:.2em 0}
+.pbig.quran{font-size:2rem}
+.opt-ar.quran{font-size:1.45rem;line-height:2}
+.opt-ph{font-size:1rem;line-height:1.4;color:var(--ink)}
+.chip .quran{font-size:1.5rem;line-height:1.8}
+.ar.inl.quran{font-size:1.3em}
+.qspk.on{background:var(--fes);color:#fff}
+.tjlegend{display:grid;gap:.35em;margin:.8em 0;font-size:.95rem}
+.tjl{display:flex;gap:.6em;align-items:center}
+.tjdot{display:inline-block;width:1em;height:1em;border-radius:50%;flex:none;vertical-align:-.1em}
+.tjdot.tj-g{background:var(--tj-g)}.tjdot.tj-k{background:var(--tj-k)}.tjdot.tj-d{background:var(--tj-d)}.tjdot.tj-n{background:var(--tj-n)}.tjdot.tj-m{background:var(--tj-m)}
+.tjdot.tj-q{background:var(--tj-q)}.tjdot.tj-l{background:var(--tj-l)}.tjdot.tj-a{background:var(--tj-a)}.tjdot.tj-b{background:var(--tj-b)}.tjdot.tj-s{background:var(--tj-s)}
+.tjletters{display:grid;gap:.6em;margin:.8em 0}
+.tjgroup{padding:.5em .7em}
+.tjgl{font-family:'Bricolage',sans-serif;font-weight:600;font-size:.95rem;margin-bottom:.3em;direction:ltr;text-align:left}
+.qintro .qtitle,.qhead .qtitle{font-size:2.4rem;line-height:1.9}
+/* accueil */
+.qhome{display:flex;align-items:center;gap:1em;text-align:left;margin:.2em 0 1em;padding:1em 1.2em;width:100%}
+.qhicon{font-size:2.2rem;line-height:1.6;color:var(--green);padding:0 .3em}
+/* liste des sourates */
+.surahs{display:grid;gap:.5em}
+@media (min-width:760px){.surahs{grid-template-columns:1fr 1fr}}
+.card.surah{display:flex;align-items:center;gap:.8em;text-align:left;padding:.55em .8em}
+.card.surah.cur{outline:2px solid var(--saf)}
+.snum{width:2.4em;height:2.4em;flex:none;display:grid;place-items:center;font-family:'AmiriQuran',serif;font-size:1.05rem;color:var(--ink);
+  background:radial-gradient(circle,var(--clay) 55%,transparent 56%),conic-gradient(from 22.5deg,var(--wood) 0 12.5%,var(--saf) 0 25%,var(--wood) 0 37.5%,var(--saf) 0 50%,var(--wood) 0 62.5%,var(--saf) 0 75%,var(--wood) 0 87.5%,var(--saf) 0);border-radius:50%}
+.stitle{font-weight:700}.ssub{font-size:.85rem;opacity:.75}
+.sname{font-size:1.5rem;line-height:1.6}
+.field[type=search]{width:100%;margin:.4em 0 .8em}
+/* lecture d'une sourate */
+.qtools{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;margin:.4em 0 .8em;position:sticky;top:0;z-index:3;padding:.4em;background:rgba(239,232,214,.94);border-radius:12px;backdrop-filter:blur(4px)}
+.btn.toggle{opacity:.65}.btn.toggle.on{opacity:1}
+.ayahs{--qs:1}
+.ayah{display:block;width:100%;text-align:center;background:none;border:0;border-bottom:1px solid rgba(43,29,20,.12);padding:.7em .4em .8em;color:inherit;font:inherit;cursor:pointer;border-radius:10px;transition:background .25s}
+.ayah .quran{font-size:calc(1.85rem * var(--qs));line-height:2.3}
+.ayah:hover,.ayah:focus-visible{background:rgba(232,169,58,.12)}
+.ayah.playing{background:rgba(232,169,58,.24);box-shadow:inset 4px 0 0 var(--saf)}
+.ayah .qtr{text-align:left;max-width:46em;margin:.2em auto 0}
+.basmala{cursor:default}
+.legendbox{margin:0 0 .8em}
+body[data-level="enfant"] .ayah .quran{font-size:calc(2.1rem * var(--qs))}
+.surahwrap{max-width:980px;margin-left:auto;margin-right:auto}
+.surahwrap .qtools{top:6px}
